@@ -23,7 +23,7 @@ Workflow State Machine
   └── Video Pipeline
           │
           ▼
-     Asset Storage (로컬)
+     Asset Catalog + Asset Storage (로컬)
           │
           ▼
    Python Renderer + FFmpeg
@@ -102,7 +102,7 @@ mythology-studio/
 │   ├── music/
 │   ├── sound-effects/
 │   └── fonts/
-├── episodes/.gitkeep
+├── data/  # 기본 로컬 자산 저장소; Git ignore\n│   ├── asset-library/\n│   └── episodes/\n├── episodes/.gitkeep
 ├── templates/
 │   ├── script.schema.json
 │   ├── storyboard.schema.json
@@ -140,18 +140,24 @@ episodes/season-01/episode-001/
 
 에피소드 산출물은 로컬에 보관하고 Git에는 올리지 않는다. 저장 경로는 설정으로 변경 가능해야 한다.
 
-## 5. 데이터 모델 초안
+## 5. 자산 저장 정책
+
+모든 미디어는 [통합 자산 관리 정책](ASSET_MANAGEMENT.md)에 따라 자산 카탈로그에 등록한다. 코드/스키마/프롬프트/비민감 메타데이터는 Git으로 관리하고 대용량 바이너리는 기본적으로 설정 가능한 로컬 저장소에 둔다. 승인된 공유 바이너리의 Git LFS 사용은 용량·백업 정책 확인 후 별도 결정한다.
+
+## 6. 데이터 모델 초안
 
 - episodes: id, title, synopsis, status, created_at, updated_at
 - characters: id, episode_id, name, visual_description, reference_asset_id
 - scenes: id, episode_id, scene_number, narration, visual_prompt, duration, status
-- assets: id, episode_id, scene_id, type, path, checksum, metadata
+- assets: asset_id, asset_type, logical_name, version, status, storage_uri, checksum_sha256, media_metadata, provenance, license, provider, model, prompt, cost
+- asset_relations: source_asset_id, derived_asset_id, relation_type
+- asset_usage: asset_id, asset_version, episode_id, scene_id, usage_role
 - jobs: id, episode_id, scene_id, job_type, status, attempts, error
 - approvals: id, episode_id, stage, decision, note, created_at
 - api_usage: id, provider, model, operation, input_units, output_units, estimated_cost, actual_cost
 - sources: id, episode_id, title, url, source_type, notes
 
-## 6. 상태 머신
+## 7. 상태 머신
 
 ```text
 DRAFT
@@ -170,7 +176,7 @@ DRAFT
 
 실패 시 FAILED 상태와 오류 정보를 기록하고 복구 가능한 단계부터 재개한다. PUBLISHED는 향후 게시 연동 단계 전까지 수동 상태로만 둔다.
 
-## 7. 렌더링 설계
+## 8. 렌더링 설계
 
 - FFmpeg 호출은 subprocess 인자 배열을 사용하고 shell=True를 금지한다.
 - 장면별 클립을 생성한 뒤 concat하여 메모리 사용량을 제어한다.
@@ -179,7 +185,7 @@ DRAFT
 - 자막은 SRT 또는 ASS를 사용하고 폰트 경로를 설정으로 관리한다.
 - 최종 결과는 FFprobe로 코덱, 해상도, 프레임레이트, 길이, 오디오 스트림을 검사한다.
 
-## 8. 보안 및 운영
+## 9. 보안 및 운영
 
 - API 키는 환경변수 또는 로컬 비밀 저장소에서 읽는다.
 - .env 및 미디어 산출물은 Git에서 제외한다.
