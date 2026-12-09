@@ -236,7 +236,7 @@ class FFmpegRenderer:
         return (
             value.replace("\\", "\\\\")
             .replace(":", "\\:")
-            .replace("'", "\\'")
+            .replace("'", "'\\''")
             .replace("%", "\\\\%")
         )
 
