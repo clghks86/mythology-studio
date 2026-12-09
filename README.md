@@ -68,3 +68,5 @@ brew install ffmpeg
 ## 프로젝트 상태
 
 현재는 설계 및 MVP 렌더링 엔진 착수 단계입니다. 첫 번째 목표는 AI API 연동이 아니라, 로컬 미디어만으로 1080p 영상 한 편을 안정적으로 합성하는 것입니다.
+
+에피소드 산출물은 설정된 `EPISODES_DIR`(기본값 `episodes/`) 아래에 저장됩니다. 표준 하위 폴더와 `manifest.json`은 자동 생성되며, 미디어 파일과 manifest는 `.gitignore`로 Git에 포함되지 않습니다.
