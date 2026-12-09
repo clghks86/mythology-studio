@@ -27,3 +27,4 @@ packages = ["src/mythology_studio"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = ["integration: end-to-end local demo render (needs ffmpeg)"]
