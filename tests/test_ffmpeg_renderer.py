@@ -21,6 +21,12 @@ def test_motion_presets_are_distinct_and_deterministic() -> None:
     assert filters[0] == renderer._video_filter(
         RenderScene(Path("image"), Path("audio"), 2, MotionPreset.ZOOM_IN, 7, "right")
     )
+    zoom_out = renderer._video_filter(
+        RenderScene(Path("image"), Path("audio"), 2, MotionPreset.ZOOM_OUT, 7, "right")
+    )
+    # 줌아웃은 프레임이 갈수록 넓어져야 한다: 줌 배율이 시간(on)에 따라 줄어든다.
+    assert "-on*0.0006" in zoom_out
+    assert "max(1.0" in zoom_out
     assert "fade=t=in" in renderer._video_filter(
         RenderScene(Path("image"), Path("audio"), 2, MotionPreset.PAN, 7, "right", Transition.FADE)
     )

@@ -95,7 +95,8 @@ class FFmpegRenderer:
         # seed deliberately selects a stable starting offset without randomness.
         offset = (scene.seed % 11) / 100
         if scene.motion == MotionPreset.ZOOM_OUT:
-            zoom = f"1.18-{offset:.3f}+on*0.0006"
+            # 줄어드는 구도: 큰 클로즈업에서 시작해 서서히 넓어진다(줌 1.0 미만 금지).
+            zoom = f"max(1.0\\,{1.18 - offset:.3f}-on*0.0006)"
         elif scene.motion == MotionPreset.PAN:
             zoom = "1.10"
         else:
