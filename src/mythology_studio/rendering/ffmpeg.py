@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 LOGGER = logging.getLogger(__name__)
@@ -17,6 +18,19 @@ class FFmpegError(RuntimeError):
     """Raised when FFmpeg/FFprobe is unavailable or fails."""
 
 
+class MotionPreset(StrEnum):
+    """Deterministic camera moves for illustrated scenes."""
+
+    ZOOM_IN = "zoom_in"
+    ZOOM_OUT = "zoom_out"
+    PAN = "pan"
+
+
+class Transition(StrEnum):
+    CUT = "cut"
+    FADE = "fade"
+
+
 @dataclass(frozen=True)
 class RenderScene:
     """Inputs for one illustrated scene."""
@@ -24,6 +38,10 @@ class RenderScene:
     image: Path
     audio: Path
     duration: float
+    motion: MotionPreset = MotionPreset.ZOOM_IN
+    seed: int = 0
+    direction: str = "left"
+    transition: Transition = Transition.CUT
 
 
 class FFmpegRenderer:
@@ -55,8 +73,7 @@ class FFmpegRenderer:
                 self._run(
                     [
                         self.ffmpeg, "-y", "-loop", "1", "-i", str(scene.image), "-i", str(scene.audio),
-                        "-t", f"{scene.duration:.3f}", "-vf",
-                        "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p",
+                        "-t", f"{scene.duration:.3f}", "-vf", self._video_filter(scene),
                         "-r", "30", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac",
                         "-b:a", "128k", "-shortest", str(clip),
                     ],
@@ -71,6 +88,33 @@ class FFmpegRenderer:
                 "FFmpeg concat",
             )
         return destination
+
+    @staticmethod
+    def _video_filter(scene: RenderScene) -> str:
+        """Build a bounded, deterministic Ken Burns filter for one scene."""
+        # seed deliberately selects a stable starting offset without randomness.
+        offset = (scene.seed % 11) / 100
+        if scene.motion == MotionPreset.ZOOM_OUT:
+            zoom = f"1.18-{offset:.3f}+on*0.0006"
+        elif scene.motion == MotionPreset.PAN:
+            zoom = "1.10"
+        else:
+            zoom = f"1.00+on*0.0006+{offset:.3f}"
+        if scene.motion == MotionPreset.PAN:
+            x = "(iw-iw/zoom)*on/90" if scene.direction == "right" else "(iw-iw/zoom)*(1-on/90)"
+            y = "(ih-ih/zoom)/2"
+        else:
+            x, y = "(iw-iw/zoom)/2", "(ih-ih/zoom)/2"
+        # scale/crop avoids pillar-box flashes at scene boundaries.
+        transition = ""
+        if scene.transition == Transition.FADE:
+            fade_duration = min(0.12, scene.duration / 4)
+            transition = f",fade=t=in:st=0:d={fade_duration:.3f},fade=t=out:st={scene.duration - fade_duration:.3f}:d={fade_duration:.3f}"
+        return (
+            "scale=2400:1350:force_original_aspect_ratio=increase,"
+            f"zoompan=z='{zoom}':x='{x}':y='{y}':d=1:s=1920x1080:fps=30,"
+            f"format=yuv420p{transition}"
+        )
 
     def probe(self, media: Path | str) -> dict:
         """Return FFprobe's JSON metadata, with a useful failure message."""

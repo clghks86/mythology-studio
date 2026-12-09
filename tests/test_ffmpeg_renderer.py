@@ -2,7 +2,28 @@ from pathlib import Path
 
 import pytest
 
-from mythology_studio.rendering.ffmpeg import FFmpegError, FFmpegRenderer, RenderScene
+from mythology_studio.rendering.ffmpeg import (
+    FFmpegError,
+    FFmpegRenderer,
+    MotionPreset,
+    RenderScene,
+    Transition,
+)
+
+
+def test_motion_presets_are_distinct_and_deterministic() -> None:
+    renderer = FFmpegRenderer()
+    filters = [
+        renderer._video_filter(RenderScene(Path("image"), Path("audio"), 2, preset, 7, "right"))
+        for preset in MotionPreset
+    ]
+    assert len(set(filters)) == 3
+    assert filters[0] == renderer._video_filter(
+        RenderScene(Path("image"), Path("audio"), 2, MotionPreset.ZOOM_IN, 7, "right")
+    )
+    assert "fade=t=in" in renderer._video_filter(
+        RenderScene(Path("image"), Path("audio"), 2, MotionPreset.PAN, 7, "right", Transition.FADE)
+    )
 
 
 def test_render_and_probe_fixture_media(tmp_path: Path) -> None:
@@ -12,14 +33,18 @@ def test_render_and_probe_fixture_media(tmp_path: Path) -> None:
     renderer._run([renderer.ffmpeg, "-y", "-f", "lavfi", "-i", "color=c=navy:s=640x360", "-frames:v", "1", str(image)], "fixture image")
     renderer._run([renderer.ffmpeg, "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", "0.8", str(audio)], "fixture audio")
 
-    output = renderer.render([RenderScene(image, audio, 0.8), RenderScene(image, audio, 0.8)], tmp_path / "output.mp4")
+    scenes = [
+        RenderScene(image, audio, 0.8, list(MotionPreset)[index % 3], index, "right", Transition.FADE if index == 0 else Transition.CUT)
+        for index in range(5)
+    ]
+    output = renderer.render(scenes, tmp_path / "output.mp4")
     metadata = renderer.probe(output)
     video = next(stream for stream in metadata["streams"] if stream["codec_type"] == "video")
     sound = next(stream for stream in metadata["streams"] if stream["codec_type"] == "audio")
     assert output.is_file() and output.stat().st_size > 0
     assert (video["width"], video["height"], video["codec_name"]) == (1920, 1080, "h264")
     assert sound["codec_name"] == "aac"
-    assert float(metadata["format"]["duration"]) == pytest.approx(1.6, abs=0.2)
+    assert float(metadata["format"]["duration"]) == pytest.approx(4.0, abs=0.4)
 
 
 def test_missing_ffmpeg_is_diagnostic(tmp_path: Path) -> None:
