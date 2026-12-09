@@ -38,7 +38,24 @@ MVP 1단계에서는 유료 API 없이 로컬 샘플 이미지와 음성 파일�
 - FFmpeg
 - pytest
 
-초기 설치 및 실행 절차는 구현 완료 후 이 문서에 확정합니다.
+## macOS 설치 및 실행
+
+macOS에서 Python 3.12 이상과 [uv](https://docs.astral.sh/uv/)를 설치한 뒤 프로젝트 루트에서 실행합니다.
+
+```bash
+uv sync --dev
+uv run mythology-studio --help
+uv run mythology-studio check
+uv run pytest
+```
+
+`check` 명령은 FFmpeg와 FFprobe를 각각 확인합니다. 없는 도구는 `NOT FOUND`와 Homebrew 설치 명령을 함께 출력하며, 둘 다 설치되어야 성공 코드(0)를 반환합니다.
+설정은 `.env`에서 읽으며, 시작할 때 `.env.example`을 복사해 사용할 수 있습니다.
+
+```bash
+cp .env.example .env
+brew install ffmpeg
+```
 
 ## 문서
 
