@@ -120,6 +120,11 @@ class SQLiteRepository:
         return datetime.fromisoformat(value)
 
     def create_episode(self, episode: Episode) -> Episode:
+        """Insert an episode and its scenes in one transaction.
+
+        If any scene insert fails, the episode row is rolled back with it so a
+        partially written episode can never be observed.
+        """
         try:
             with self._connection:
                 self._connection.execute(
@@ -127,10 +132,12 @@ class SQLiteRepository:
                     (str(episode.id), episode.title, episode.synopsis, episode.status.value,
                      self._json(episode.metadata), episode.created_at.isoformat(), episode.updated_at.isoformat()),
                 )
+                for scene in episode.scenes:
+                    self._insert_scene(episode.id, scene)
         except sqlite3.IntegrityError as error:
-            raise DatabaseError(f"episode {episode.id} already exists or is invalid") from error
-        for scene in episode.scenes:
-            self.create_scene(episode.id, scene)
+            raise DatabaseError(
+                f"episode {episode.id} or one of its scenes is duplicated or invalid"
+            ) from error
         return episode
 
     def get_episode(self, episode_id: UUID) -> Episode:
@@ -165,14 +172,18 @@ class SQLiteRepository:
             if result.rowcount == 0:
                 raise NotFoundError(f"episode {episode_id} was not found")
 
+    def _insert_scene(self, episode_id: UUID, scene: Scene) -> None:
+        """Insert one scene row; the caller owns the surrounding transaction."""
+        self._connection.execute(
+            "INSERT INTO scenes VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (str(scene.id), str(episode_id), scene.scene_number, scene.duration, scene.narration,
+             self._json(scene.dialogue), scene.image_prompt, scene.status.value, self._json(scene.metadata)),
+        )
+
     def create_scene(self, episode_id: UUID, scene: Scene) -> Scene:
         try:
             with self._connection:
-                self._connection.execute(
-                    "INSERT INTO scenes VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (str(scene.id), str(episode_id), scene.scene_number, scene.duration, scene.narration,
-                     self._json(scene.dialogue), scene.image_prompt, scene.status.value, self._json(scene.metadata)),
-                )
+                self._insert_scene(episode_id, scene)
         except sqlite3.IntegrityError as error:
             raise DatabaseError(f"scene {scene.id} is duplicated or references an unknown episode") from error
         return scene

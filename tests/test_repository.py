@@ -33,6 +33,24 @@ def test_episode_and_scene_crud_persists_after_restart(tmp_path) -> None:
             repository.get_episode(episode.id)
 
 
+def test_failed_scene_insert_rolls_back_the_episode_row(tmp_path) -> None:
+    database_path = tmp_path / "studio.sqlite3"
+    first = Scene(scene_number=1, duration=5, narration="첫 장면", image_prompt="first")
+    duplicate_number = Scene(scene_number=1, duration=5, narration="번호 중복", image_prompt="dup")
+    episode = make_episode().model_copy(update={"scenes": [first, duplicate_number]})
+
+    with SQLiteRepository(database_path) as repository:
+        with pytest.raises(DatabaseError):
+            repository.create_episode(episode)
+        # 같은 트랜잭션이므로 episode 행도 함께 롤백되어야 한다.
+        with pytest.raises(NotFoundError):
+            repository.get_episode(episode.id)
+
+        retry = episode.model_copy(update={"scenes": [first]})
+        repository.create_episode(retry)
+        assert repository.get_episode(episode.id).scenes == [first]
+
+
 def test_duplicate_ids_and_invalid_foreign_keys_are_rejected(tmp_path) -> None:
     episode = make_episode()
     scene = Scene(scene_number=1, duration=5, narration="내레이션", image_prompt="maze")
