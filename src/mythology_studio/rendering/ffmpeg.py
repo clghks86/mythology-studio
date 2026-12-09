@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass
+from datetime import timedelta
 from enum import StrEnum
 from pathlib import Path
 
@@ -32,6 +33,54 @@ class Transition(StrEnum):
 
 
 @dataclass(frozen=True)
+class SubtitleCue:
+    """One Korean subtitle cue using seconds from the episode start."""
+
+    start: float
+    end: float
+    text: str
+
+
+def validate_subtitles(cues: list[SubtitleCue], duration: float) -> None:
+    """Validate ordered, non-overlapping cues inside the video duration."""
+    if duration <= 0:
+        raise ValueError("Video duration must be greater than zero")
+    previous_end = 0.0
+    for cue in cues:
+        if cue.start < 0 or cue.end <= cue.start:
+            raise ValueError("Subtitle cue must have 0 <= start < end")
+        if cue.start < previous_end:
+            raise ValueError("Subtitle cues must be ordered and non-overlapping")
+        if cue.end > duration + 0.001:
+            raise ValueError("Subtitle cue exceeds video duration")
+        if not cue.text.strip():
+            raise ValueError("Subtitle text must not be empty")
+        previous_end = cue.end
+
+
+def write_srt(cues: list[SubtitleCue], destination: Path | str, duration: float) -> Path:
+    """Write UTF-8 SRT after validating its timing."""
+    validate_subtitles(cues, duration)
+    path = Path(destination)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    def timestamp(seconds: float) -> str:
+        value = timedelta(milliseconds=round(seconds * 1000))
+        total_ms = round(value.total_seconds() * 1000)
+        hours, remainder = divmod(total_ms, 3_600_000)
+        minutes, remainder = divmod(remainder, 60_000)
+        seconds_part, milliseconds = divmod(remainder, 1000)
+        return f"{hours:02d}:{minutes:02d}:{seconds_part:02d},{milliseconds:03d}"
+
+    content = "\n\n".join(
+        f"{index}\n{timestamp(cue.start)} --> {timestamp(cue.end)}\n{cue.text}"
+        for index, cue in enumerate(cues, start=1)
+    )
+    path.write_text(content + ("\n" if content else ""), encoding="utf-8")
+    return path
+
+
+@dataclass(frozen=True)
 class RenderScene:
     """Inputs for one illustrated scene."""
 
@@ -52,7 +101,17 @@ class FFmpegRenderer:
         self.ffprobe = ffprobe
         self.timeout = timeout
 
-    def render(self, scenes: list[RenderScene], output: Path | str) -> Path:
+    def render(
+        self,
+        scenes: list[RenderScene],
+        output: Path | str,
+        subtitles: list[SubtitleCue] | None = None,
+        background_music: Path | str | None = None,
+        music_volume: float = 0.18,
+        ducking: bool = True,
+        font_path: Path | str | None = None,
+        fade_duration: float = 1.0,
+    ) -> Path:
         if not scenes:
             raise ValueError("At least one scene is required")
         for scene in scenes:
@@ -65,6 +124,17 @@ class FFmpegRenderer:
 
         destination = Path(output)
         destination.parent.mkdir(parents=True, exist_ok=True)
+        total_duration = sum(scene.duration for scene in scenes)
+        if subtitles is not None:
+            validate_subtitles(subtitles, total_duration)
+        if background_music is not None:
+            music_path = Path(background_music)
+            if not music_path.is_file():
+                raise FFmpegError(f"Background music does not exist: {music_path}")
+            if not 0 <= music_volume <= 1:
+                raise ValueError("music_volume must be between 0 and 1")
+        if fade_duration < 0:
+            raise ValueError("fade_duration must not be negative")
         with tempfile.TemporaryDirectory(prefix="mythology-render-") as temporary:
             workdir = Path(temporary)
             clips: list[Path] = []
@@ -87,7 +157,77 @@ class FFmpegRenderer:
                 [self.ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(concat), "-c", "copy", str(destination)],
                 "FFmpeg concat",
             )
+            if subtitles or background_music:
+                subtitle_file = write_srt(subtitles or [], workdir / "subtitles.srt", total_duration) if subtitles else None
+                self._postprocess(
+                    destination, subtitle_file, background_music, music_volume, ducking,
+                    font_path, fade_duration, total_duration,
+                )
         return destination
+
+    def _postprocess(
+        self, media: Path, subtitle_file: Path | None, background_music: Path | str | None,
+        music_volume: float, ducking: bool, font_path: Path | str | None,
+        fade_duration: float, duration: float,
+    ) -> None:
+        temp = media.with_suffix(".postprocess.mp4")
+        inputs = [self.ffmpeg, "-y", "-i", str(media)]
+        if background_music:
+            inputs += ["-stream_loop", "-1", "-i", str(background_music)]
+        filters: list[str] = []
+        video = "[0:v]"
+        if subtitle_file:
+            cues = self._read_srt(subtitle_file)
+            current = "[0:v]"
+            for index, cue in enumerate(cues):
+                output = "[v]" if index == len(cues) - 1 else f"[v{index}]"
+                font = f":fontfile='{self._escape_filter(Path(font_path).as_posix())}'" if font_path else ""
+                text = self._escape_filter(cue.text.replace("\n", "\\n"))
+                filters.append(
+                    f"{current}drawtext=text='{text}'{font}:fontsize=42:fontcolor=white:borderw=2:bordercolor=black:x=(w-text_w)/2:y=h-text_h-64:enable='between(t,{cue.start:.3f},{cue.end:.3f})'{output}"
+                )
+                current = output
+            video = "[v]"
+        else:
+            filters.append("[0:v]null[v]")
+            video = "[v]"
+        if background_music:
+            music = f"[1:a]volume={music_volume:.3f},afade=t=in:st=0:d={fade_duration:.3f},afade=t=out:st={max(0, duration - fade_duration):.3f}:d={fade_duration:.3f}[bg]"
+            filters.append(music)
+            if ducking:
+                filters.append("[0:a][bg]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=300[ducked]")
+                filters.append("[ducked][bg]amix=inputs=2:duration=first:dropout_transition=2[mix]")
+            else:
+                filters.append("[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2[mix]")
+            audio = "[mix]"
+        else:
+            audio = "0:a"
+        command = inputs + ["-filter_complex", ";".join(filters)]
+        command += ["-map", video, "-map", audio, "-c:v", "libx264", "-c:a", "aac", "-b:a", "128k", "-t", f"{duration:.3f}", str(temp)]
+        self._run(command, "FFmpeg subtitle/audio mix")
+        temp.replace(media)
+
+    @staticmethod
+    def _escape_filter(value: str) -> str:
+        return value.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+
+    @staticmethod
+    def _read_srt(path: Path) -> list[SubtitleCue]:
+        cues: list[SubtitleCue] = []
+        blocks = path.read_text(encoding="utf-8").strip().split("\n\n")
+        for block in blocks:
+            lines = block.splitlines()
+            if len(lines) < 3:
+                continue
+            start, end = lines[1].split(" --> ")
+
+            def parse(value: str) -> float:
+                hours, minutes, rest = value.replace(",", ".").split(":")
+                seconds, milliseconds = rest.split(".")
+                return int(hours) * 3600 + int(minutes) * 60 + int(seconds) + int(milliseconds) / 1000
+
+            cues.append(SubtitleCue(parse(start), parse(end), "\n".join(lines[2:])))
+        return cues
 
     @staticmethod
     def _video_filter(scene: RenderScene) -> str:
