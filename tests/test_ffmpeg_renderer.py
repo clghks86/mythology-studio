@@ -134,3 +134,17 @@ def test_multiline_subtitles_round_trip_and_render_as_stacked_lines(tmp_path: Pa
     renderer._run([renderer.ffmpeg, "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", "2", str(narration)], "fixture audio")
     output = renderer.render([RenderScene(image, narration, 2.0)], tmp_path / "multi.mp4", subtitles=[cue])
     assert output.is_file() and output.stat().st_size > 0
+
+
+def test_apostrophes_in_subtitles_do_not_break_the_filter_graph(tmp_path: Path) -> None:
+    renderer = FFmpegRenderer(timeout=60)
+    image = tmp_path / "scene.png"
+    narration = tmp_path / "narration.wav"
+    renderer._run([renderer.ffmpeg, "-y", "-f", "lavfi", "-i", "color=c=black:s=640x360", "-frames:v", "1", str(image)], "fixture image")
+    renderer._run([renderer.ffmpeg, "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", "2", str(narration)], "fixture audio")
+    output = renderer.render(
+        [RenderScene(image, narration, 2.0)],
+        tmp_path / "apostrophe.mp4",
+        subtitles=[SubtitleCue(0.1, 1.9, "그의 이름은 '먼저 생각하는 자'라는 뜻입니다, 그리고 더.")],
+    )
+    assert output.is_file() and output.stat().st_size > 0
