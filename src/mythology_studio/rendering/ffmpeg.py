@@ -178,13 +178,23 @@ class FFmpegRenderer:
         video = "[0:v]"
         if subtitle_file:
             cues = self._read_srt(subtitle_file)
+            font = f":fontfile='{self._escape_filter(Path(font_path).as_posix())}'" if font_path else ""
+            # drawtext 는 여러 줄 텍스트를 처리하지 못한다. 줄마다 drawtext 를 하나씩 걸어
+            # 아래에서 위로 쌓아 올린다(마지막 줄이 가장 아래).
+            lines = [
+                (text, cue, index, count)
+                for cue in cues
+                for index, text in enumerate(cue.text.split("\n"))
+                for count in (len(cue.text.split("\n")),)
+            ]
             current = "[0:v]"
-            for index, cue in enumerate(cues):
-                output = "[v]" if index == len(cues) - 1 else f"[v{index}]"
-                font = f":fontfile='{self._escape_filter(Path(font_path).as_posix())}'" if font_path else ""
-                text = self._escape_filter(cue.text.replace("\n", "\\n"))
+            for position, (text, cue, index, count) in enumerate(lines):
+                output = "[v]" if position == len(lines) - 1 else f"[v{position}]"
+                y = f"h-64-{(count - 1 - index) * 54}"
                 filters.append(
-                    f"{current}drawtext=text='{text}'{font}:fontsize=42:fontcolor=white:borderw=2:bordercolor=black:x=(w-text_w)/2:y=h-text_h-64:enable='between(t,{cue.start:.3f},{cue.end:.3f})'{output}"
+                    f"{current}drawtext=text='{self._escape_filter(text)}'{font}:fontsize=42:fontcolor=white:"
+                    f"borderw=2:bordercolor=black:x=(w-text_w)/2:y={y}:"
+                    f"enable='between(t,{cue.start:.3f},{cue.end:.3f})'{output}"
                 )
                 current = output
             video = "[v]"
@@ -192,13 +202,7 @@ class FFmpegRenderer:
             filters.append("[0:v]null[v]")
             video = "[v]"
         if background_music:
-            music = f"[1:a]volume={music_volume:.3f},afade=t=in:st=0:d={fade_duration:.3f},afade=t=out:st={max(0, duration - fade_duration):.3f}:d={fade_duration:.3f}[bg]"
-            filters.append(music)
-            if ducking:
-                filters.append("[0:a][bg]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=300[ducked]")
-                filters.append("[ducked][bg]amix=inputs=2:duration=first:dropout_transition=2[mix]")
-            else:
-                filters.append("[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2[mix]")
+            filters.extend(self._music_filters(music_volume, ducking, fade_duration, duration))
             audio = "[mix]"
         else:
             audio = "0:a"
@@ -208,8 +212,33 @@ class FFmpegRenderer:
         temp.replace(media)
 
     @staticmethod
+    def _music_filters(music_volume: float, ducking: bool, fade_duration: float, duration: float) -> list[str]:
+        """Volume/fade the music, then duck it under the narration.
+
+        The music is the compressed signal and the narration is the sidechain,
+        so the narration keeps its level while the music dips beneath it.
+        """
+        fade_out = max(0.0, duration - fade_duration)
+        graph = [
+            f"[1:a]volume={music_volume:.3f},"
+            f"afade=t=in:st=0:d={fade_duration:.3f},"
+            f"afade=t=out:st={fade_out:.3f}:d={fade_duration:.3f}[bg]"
+        ]
+        if ducking:
+            graph.append("[bg][0:a]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=300[bgducked]")
+            graph.append("[0:a][bgducked]amix=inputs=2:duration=first:dropout_transition=2[mix]")
+        else:
+            graph.append("[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2[mix]")
+        return graph
+
+    @staticmethod
     def _escape_filter(value: str) -> str:
-        return value.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+        return (
+            value.replace("\\", "\\\\")
+            .replace(":", "\\:")
+            .replace("'", "\\'")
+            .replace("%", "\\\\%")
+        )
 
     @staticmethod
     def _read_srt(path: Path) -> list[SubtitleCue]:

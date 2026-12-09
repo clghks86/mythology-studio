@@ -94,3 +94,43 @@ def test_render_can_mix_background_music_and_burn_subtitles(tmp_path: Path) -> N
     metadata = renderer.probe(output)
     assert output.is_file()
     assert sum(stream["codec_type"] == "audio" for stream in metadata["streams"]) == 1
+
+
+def test_music_is_ducked_under_narration() -> None:
+    graph = FFmpegRenderer._music_filters(0.2, True, 1.0, 10.0)
+    ducking = next(item for item in graph if "sidechaincompress" in item)
+    # 음악이 압축 대상(첫 입력), 내레이션이 사이드체인(둘째 입력)이어야 한다.
+    assert ducking.startswith("[bg][0:a]sidechaincompress")
+    assert any(item.startswith("[0:a][bgducked]amix") for item in graph)
+    plain = FFmpegRenderer._music_filters(0.2, False, 1.0, 10.0)
+    assert any(item.startswith("[0:a][bg]amix") for item in plain)
+
+
+def test_subtitle_text_with_percent_and_quotes_is_escaped(tmp_path: Path) -> None:
+    renderer = FFmpegRenderer(timeout=60)
+    image = tmp_path / "scene.png"
+    narration = tmp_path / "narration.wav"
+    renderer._run([renderer.ffmpeg, "-y", "-f", "lavfi", "-i", "color=c=black:s=640x360", "-frames:v", "1", str(image)], "fixture image")
+    renderer._run([renderer.ffmpeg, "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", "1", str(narration)], "fixture audio")
+    output = renderer.render(
+        [RenderScene(image, narration, 1.0)],
+        tmp_path / "percent.mp4",
+        subtitles=[SubtitleCue(0.1, 0.9, '100% 확실해요 "불"은 지혜: 사람의 것')],
+    )
+    assert output.is_file() and output.stat().st_size > 0
+
+
+def test_multiline_subtitles_round_trip_and_render_as_stacked_lines(tmp_path: Path) -> None:
+    cue = SubtitleCue(0.0, 2.0, "첫째 줄입니다.\n둘째 줄입니다.\n셋째 줄입니다.")
+    path = write_srt([cue], tmp_path / "multi.srt", 2.0)
+    assert "# " not in path.read_text(encoding="utf-8")
+    parsed = FFmpegRenderer._read_srt(path)
+    assert parsed == [cue]
+
+    renderer = FFmpegRenderer(timeout=60)
+    image = tmp_path / "scene.png"
+    narration = tmp_path / "narration.wav"
+    renderer._run([renderer.ffmpeg, "-y", "-f", "lavfi", "-i", "color=c=black:s=640x360", "-frames:v", "1", str(image)], "fixture image")
+    renderer._run([renderer.ffmpeg, "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", "2", str(narration)], "fixture audio")
+    output = renderer.render([RenderScene(image, narration, 2.0)], tmp_path / "multi.mp4", subtitles=[cue])
+    assert output.is_file() and output.stat().st_size > 0
