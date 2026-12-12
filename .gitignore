@@ -12,3 +12,8 @@ build/
 *.egg-info/
 episodes/*
 !episodes/.gitkeep
+!episodes/*/
+episodes/*/*
+!episodes/*/scenes.json
+!episodes/*/sources.json
+!episodes/*/NOTES.md

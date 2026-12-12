@@ -1,0 +1,440 @@
+{
+  "episode": {
+    "id": "prometheus-002",
+    "title": "프로메테우스, 불을 훔친 티탄 (개선판)",
+    "synopsis": "사람들을 위해 신들의 불을 훔쳐 온 티탄 프로메테우스의 이야기. 불은 지혜가 되었고, 지혜에는 책임이 따랐다.",
+    "series": "그리스·로마 신화",
+    "audience": "초등학생부터 성인까지",
+    "revision": "v2 — 8~10분, 34장면, 15~20초당 1장면"
+  },
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-4%",
+  "music": "music/satie-gymnopedie1.ogg",
+  "music_volume": 0.16,
+  "font": "fonts/NanumGothic-Regular.ttf",
+  "padding_seconds": 0.8,
+  "scenes": [
+    {
+      "no": 1,
+      "title": "태초의 혼돈",
+      "image": "src/renan-charybdis.jpg",
+      "motion": "zoom_out",
+      "transition": "fade",
+      "lines": [
+        "아주 먼 옛날, 하늘과 땅과 바다가 막 갈라졌습니다.",
+        "세상에는 아직 이름도, 빛도, 사람도 없었습니다.",
+        "거대한 어둠과 바람만이 서로를 밀어내고 있었지요."
+      ]
+    },
+    {
+      "no": 2,
+      "title": "티탄의 시대",
+      "image": "src/bocklin-prometheuslandschaft.jpg",
+      "motion": "pan_right",
+      "transition": "cut",
+      "lines": [
+        "그 시절 세상을 다스린 것은 거인 신들, 티탄이었습니다.",
+        "그들은 하늘만큼 크고, 산맥만큼 무거웠습니다.",
+        "그러나 아직 아무도 사람을 생각하지 않았습니다."
+      ]
+    },
+    {
+      "no": 3,
+      "title": "먼저 생각하는 자",
+      "image": "src/prometheus-rahl.jpg",
+      "motion": "pan_right",
+      "transition": "fade",
+      "lines": [
+        "티탄들 사이에 프로메테우스가 있었습니다.",
+        "그 이름은 '먼저 생각하는 자'라는 뜻입니다.",
+        "그는 힘보다 지혜를, 오늘보다 내일을 먼저 보았습니다."
+      ]
+    },
+    {
+      "no": 4,
+      "title": "티탄과 신들의 전쟁",
+      "image": "src/titans-jordaens.jpg",
+      "motion": "pan_left",
+      "transition": "cut",
+      "lines": [
+        "그러던 어느 날, 하늘에서 새로운 세력이 일어났습니다.",
+        "제우스가 이끄는 젊은 신들이 옛 티탄에게 맞섰습니다.",
+        "산이 부서지고 바다가 끓는, 열 해의 전쟁이었습니다."
+      ]
+    },
+    {
+      "no": 5,
+      "title": "제우스의 편",
+      "image": "src/titans-rubens.jpg",
+      "motion": "zoom_out",
+      "transition": "cut",
+      "lines": [
+        "프로메테우스는 그 흐름을 먼저 읽었습니다.",
+        "그는 옛 동족을 떠나 제우스의 편에 섰습니다.",
+        "배신이 아니라, 새 시대가 온다는 확신이었습니다.",
+        "전쟁은 제우스의 승리로 끝났습니다."
+      ]
+    },
+    {
+      "no": 6,
+      "title": "텅 빈 세상",
+      "image": "src/aivazovsky-caucasus.jpg",
+      "motion": "pan_right",
+      "transition": "fade",
+      "lines": [
+        "그러나 새 시대의 세상은 텅 비어 있었습니다.",
+        "강은 흐르고 꽃은 피었지만, 보는 눈이 없었습니다.",
+        "노래할 목소리도, 불을 지필 손도 없었습니다.",
+        "신들은 말했습니다. 아직 미완성이라고."
+      ]
+    },
+    {
+      "no": 7,
+      "title": "흙으로 빚은 사람",
+      "image": "src/prometheus-silvestre.jpg",
+      "motion": "zoom_in",
+      "transition": "cut",
+      "lines": [
+        "프로메테우스는 조용히 강가로 내려갔습니다.",
+        "그는 물과 흙을 반죽해 무언가를 빚었습니다.",
+        "신의 모습을 닮았지만, 작고 연약한 형체였습니다.",
+        "그는 그것을 사람이라 부르려 했습니다."
+      ]
+    },
+    {
+      "no": 8,
+      "title": "아테나의 숨결",
+      "image": "src/athena-conca.jpg",
+      "motion": "pan_left",
+      "transition": "fade",
+      "lines": [
+        "그 모습을 본 지혜의 여신 아테나가 다가왔습니다.",
+        "그녀는 흙으로 빚은 몸에 조용히 숨을 불어넣었습니다.",
+        "굳어 있던 흙이 부드러워지고, 가슴이 오르내렸습니다."
+      ]
+    },
+    {
+      "no": 9,
+      "title": "처음 눈을 뜬 사람",
+      "image": "src/creation-berthelemy.jpg",
+      "motion": "pan_right",
+      "transition": "cut",
+      "lines": [
+        "사람이 처음으로 숨을 쉬고, 눈을 떴습니다.",
+        "하늘을 만지고, 서로의 얼굴을 보았습니다.",
+        "그들은 웃을 수 있었고, 울 수도 있었습니다."
+      ]
+    },
+    {
+      "no": 10,
+      "title": "어둡고 추운 밤",
+      "image": "src/caucasus-roubaud.jpg",
+      "motion": "zoom_in",
+      "transition": "fade",
+      "lines": [
+        "그러나 세상은 사람에게 너무 넓고 추웠습니다.",
+        "해가 지면 사방이 캄캄해지고, 짐승의 울음이 가까웠습니다.",
+        "찬바람은 뼈를 파고들었고, 밤은 끝나지 않는 듯했습니다."
+      ]
+    },
+    {
+      "no": 11,
+      "title": "사람과 짐승 사이",
+      "image": "src/eagle-wright.jpg",
+      "motion": "pan_right",
+      "transition": "cut",
+      "lines": [
+        "사람들은 불을 몰랐습니다. 따뜻한 것도 없었습니다.",
+        "차가운 것을 먹고, 어둠 속을 더듬으며 살았습니다.",
+        "지혜가 없으면 사람도 짐승과 다르지 않았습니다."
+      ]
+    },
+    {
+      "no": 12,
+      "title": "신들의 몫, 사람의 몫",
+      "image": "src/prometheus-piero.jpg",
+      "motion": "pan_left",
+      "transition": "fade",
+      "lines": [
+        "그때 사람과 신이 나눠야 할 일이 생겼습니다.",
+        "프로메테우스는 좋은 살은 사람에게, 뼈와 기름은 신에게 두었습니다.",
+        "제우스는 그 속임수를 알아차렸습니다."
+      ]
+    },
+    {
+      "no": 13,
+      "title": "불을 감춘 제우스",
+      "image": "src/zeus-ingres.jpg",
+      "motion": "pan_left",
+      "transition": "cut",
+      "lines": [
+        "제우스는 사람에게서 불을 거두어 버렸습니다.",
+        "불은 신들의 것이라며 사람을 제자리에 두었습니다.",
+        "하늘에는 따뜻한 불이 있었지만, 땅에는 없었습니다."
+      ]
+    },
+    {
+      "no": 14,
+      "title": "프로메테우스의 결심",
+      "image": "src/prometheus-moreau.jpg",
+      "motion": "pan_right",
+      "transition": "fade",
+      "lines": [
+        "프로메테우스는 오랫동안 밤을 새웠습니다.",
+        "신의 자리를 지키면 편안하겠지만, 사람들은 추울 것입니다.",
+        "그는 결심했습니다. 벌을 받더라도 불을 가져다주겠다고."
+      ]
+    },
+    {
+      "no": 15,
+      "title": "태양의 수레",
+      "image": "src/phaeton-rubens.jpg",
+      "motion": "zoom_in",
+      "transition": "cut",
+      "lines": [
+        "하늘 높은 곳에서 태양의 수레가 불탔습니다.",
+        "프로메테우스는 열기를 견디며 가까이 다가갔습니다.",
+        "불꽃 하나면 충분했습니다.",
+        "회향 줄기에 불꽃을 감췄습니다."
+      ]
+    },
+    {
+      "no": 16,
+      "title": "회향 줄기 속 불씨",
+      "image": "src/prometheus-cossiers.jpg",
+      "motion": "pan_left",
+      "transition": "cut",
+      "lines": [
+        "그는 아무 일도 없던 얼굴로 돌아섰습니다.",
+        "신들은 빈손으로 내려가는 그만 보았습니다.",
+        "불은 조용히, 그러나 꺼지지 않고 살아 있었습니다."
+      ]
+    },
+    {
+      "no": 17,
+      "title": "땅으로 내려온 불",
+      "image": "src/prometheus-vogel.jpg",
+      "motion": "zoom_out",
+      "transition": "fade",
+      "lines": [
+        "그는 세상 끝 바위산을 넘어 사람들에게 왔습니다.",
+        "조그마한 불꽃 하나를 장작 위에 놓았습니다.",
+        "불꽃은 머뭇거리다, 이내 타오르기 시작했습니다.",
+        "어둠이 처음으로 밀려났습니다."
+      ]
+    },
+    {
+      "no": 18,
+      "title": "사람들의 불",
+      "image": "src/prometheus-fuger.jpg",
+      "motion": "pan_right",
+      "transition": "cut",
+      "lines": [
+        "사람들은 처음으로 따뜻함을 알았습니다.",
+        "불은 밤을 밝히고, 음식을 익히고, 짐승을 멀리했습니다.",
+        "그들은 불가에 둘러앉아 서로를 보았습니다.",
+        "그리고 처음으로 이야기를 나누었습니다."
+      ]
+    },
+    {
+      "no": 19,
+      "title": "이야기가 시작되다",
+      "image": "src/alma-reading.jpg",
+      "motion": "pan_right",
+      "transition": "fade",
+      "lines": [
+        "불가에서 사람들은 오늘 있었던 일을 말했습니다.",
+        "이야기는 밤을 지나 다음 날로 이어졌습니다.",
+        "그렇게 사람들은 기억을 가지게 되었습니다."
+      ]
+    },
+    {
+      "no": 20,
+      "title": "손이 만든 것",
+      "image": "src/bruegel-crane.jpg",
+      "motion": "zoom_in",
+      "transition": "cut",
+      "lines": [
+        "불은 손끝을 따뜻하게 했고, 손은 도구를 만들었습니다.",
+        "돌을 깎아 칼을 만들고, 나무를 다듬어 집을 세웠습니다.",
+        "흙을 구워 그릇을 만들고, 쇠를 다루었습니다."
+      ]
+    },
+    {
+      "no": 21,
+      "title": "문명의 첫걸음",
+      "image": "src/bruegel-babel.jpg",
+      "motion": "zoom_out",
+      "transition": "cut",
+      "lines": [
+        "다리를 놓고, 길을 내고, 성벽을 쌓았습니다.",
+        "별을 보고 계절을 헤아리고, 글자를 남겼습니다.",
+        "사람이 만든 것이 사람보다 오래 남기 시작했습니다."
+      ]
+    },
+    {
+      "no": 22,
+      "title": "신들의 두려움",
+      "image": "src/olympus-gods.jpg",
+      "motion": "pan_left",
+      "transition": "fade",
+      "lines": [
+        "신들은 사람들이 자라는 것을 견딜 수 없었습니다.",
+        "불을 가진 사람은 이제 신에게 기대지 않을 것이었습니다.",
+        "제우스는 말했습니다. 그 값을 치르게 하겠다고."
+      ]
+    },
+    {
+      "no": 23,
+      "title": "판도라",
+      "image": "src/pandora-rezzonico.jpg",
+      "motion": "zoom_in",
+      "transition": "cut",
+      "lines": [
+        "신들은 사람에게 선물을 하나 보냈습니다.",
+        "아름답게 빚은 여인, 판도라였습니다.",
+        "그녀의 손에는 절대 열지 말라는 항아리가 있었습니다.",
+        "그러나 호기심은 오래 견디지 못합니다."
+      ]
+    },
+    {
+      "no": 24,
+      "title": "항아리 속의 것들",
+      "image": "src/pandora-graat.jpg",
+      "motion": "pan_left",
+      "transition": "fade",
+      "lines": [
+        "뚜껑이 열리자 병과 슬픔이 흘러나왔습니다.",
+        "판도라는 놀라 뚜껑을 닫았지만, 이미 늦었습니다.",
+        "항아리 바닥에는 희망 하나만 남아 있었습니다.",
+        "그래도 사람들은 그 희망으로 다음 날을 맞았습니다."
+      ]
+    },
+    {
+      "no": 25,
+      "title": "카우카소스의 사슬",
+      "image": "src/prometheus-baburen.jpg",
+      "motion": "pan_right",
+      "transition": "cut",
+      "lines": [
+        "제우스는 프로메테우스를 찾아냈습니다.",
+        "그를 끌고 가 세상 끝 카우카소스 산 바위에 묶었습니다.",
+        "쇠사슬은 풀리지 않았고, 바람은 멈추지 않았습니다."
+      ]
+    },
+    {
+      "no": 26,
+      "title": "끝나지 않는 벌",
+      "image": "src/salvator-rosa.jpg",
+      "motion": "pan_left",
+      "transition": "cut",
+      "lines": [
+        "매일 아침 독수리가 그 산으로 날아왔습니다.",
+        "그러나 그는 눈을 감지 않았습니다.",
+        "사람들은 그를 돕지 못했지만, 이름을 잊지 않았습니다."
+      ]
+    },
+    {
+      "no": 27,
+      "title": "산 아래의 불빛",
+      "image": "src/robert-fete.jpg",
+      "motion": "zoom_out",
+      "transition": "fade",
+      "lines": [
+        "밤이면 산 아래로 불빛이 보였습니다.",
+        "불은 타고, 사람들은 이야기를 나누었습니다.",
+        "그는 그 빛을 보며 천천히 웃었습니다.",
+        "내가 남긴 것은 불이 아니라, 불을 쓰는 지혜라고."
+      ]
+    },
+    {
+      "no": 28,
+      "title": "후회하지 않는다",
+      "image": "src/prometheus-statue.jpg",
+      "motion": "pan_right",
+      "transition": "cut",
+      "lines": [
+        "누군가 물었습니다. 다시 선택한다면 어떻겠냐고.",
+        "그는 대답했습니다. 같은 자리에서 또 훔치겠다고.",
+        "힘은 빼앗을 수 있어도, 생각은 빼앗을 수 없습니다."
+      ]
+    },
+    {
+      "no": 29,
+      "title": "오랜 세월",
+      "image": "src/robert-nimes.jpg",
+      "motion": "pan_left",
+      "transition": "fade",
+      "lines": [
+        "산 아래에서는 왕국이 일어나고 무너졌습니다.",
+        "신전이 세워지고, 그 신전마저 흙으로 돌아갔습니다.",
+        "사람이 남긴 이야기만은 사라지지 않았습니다.",
+        "이야기 속에서 그는 여전히 바위에 묶여 있었습니다."
+      ]
+    },
+    {
+      "no": 30,
+      "title": "헤라클레스",
+      "image": "src/prometheus-heracles.jpg",
+      "motion": "zoom_in",
+      "transition": "cut",
+      "lines": [
+        "그때, 한 영웅이 그 산을 찾아왔습니다.",
+        "제우스의 아들 헤라클레스였습니다.",
+        "그는 활을 쏘아 독수리를 쫓고, 쇠사슬을 끊었습니다.",
+        "프로메테우스는 마침내 바위에서 내려왔습니다."
+      ]
+    },
+    {
+      "no": 31,
+      "title": "자유",
+      "image": "src/caucasus-mleta.jpg",
+      "motion": "pan_right",
+      "transition": "cut",
+      "lines": [
+        "그의 손목에는 오랜 세월의 자국이 남아 있었습니다.",
+        "그는 먼저 하늘을 보고, 다음으로 산 아래를 보았습니다.",
+        "그는 조용히 말했습니다. 이제 충분하다고."
+      ]
+    },
+    {
+      "no": 32,
+      "title": "지혜의 값",
+      "image": "src/alma-sappho.jpg",
+      "motion": "zoom_out",
+      "transition": "fade",
+      "lines": [
+        "사람들은 그의 이야기를 하며 이렇게 배웠습니다.",
+        "불은 따뜻함만이 아니라 생각하는 힘이라는 것을.",
+        "생각은 도구가 되고, 다음 세대의 빛이 됩니다.",
+        "그리고 그 힘에는 언제나 값이 따른다는 것을."
+      ]
+    },
+    {
+      "no": 33,
+      "title": "책임",
+      "image": "src/robert-pantheon.jpg",
+      "motion": "pan_left",
+      "transition": "cut",
+      "lines": [
+        "불을 잘 쓰면 사람이 자라고, 잘못 쓰면 모두가 탑니다.",
+        "지혜에는 언제나 책임이 따릅니다.",
+        "신화는 오래전 이야기지만, 그 질문은 오늘도 남아 있습니다.",
+        "우리는 지금 그 불을 어떻게 쓰고 있을까요."
+      ]
+    },
+    {
+      "no": 34,
+      "title": "닫는 장면",
+      "image": "src/claude-coast.jpg",
+      "motion": "zoom_out",
+      "transition": "fade",
+      "lines": [
+        "오늘도 어딘가에서 작은 불빛이 켜집니다.",
+        "누군가 이야기를 나누고, 누군가 내일을 준비합니다.",
+        "그 빛을 가져온 이의 이름은 프로메테우스입니다.",
+        "불은 지혜, 지혜는 책임. 서사극장이었습니다."
+      ]
+    }
+  ]
+}
