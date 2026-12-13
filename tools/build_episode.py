@@ -6,6 +6,8 @@
 Free pipeline only: Edge TTS narration, public-domain artwork, public-domain music.
 The script is resumable: existing per-scene audio is reused, and --skip-render
 recomputes the timeline (subtitles, metadata, description) without touching FFmpeg.
+Narration voice comes from the spec (voice/rate/pitch); use a fresh work directory or
+--force-tts when changing it so cached audio from another voice is not reused.
 """
 from __future__ import annotations
 
@@ -42,10 +44,13 @@ def probe_duration(path: Path) -> float:
     return float(result.stdout.strip())
 
 
-def synthesize(text: str, voice: str, rate: str, destination: Path) -> None:
+def synthesize(text: str, voice: str, rate: str, destination: Path, pitch: str | None = None) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    run(["edge-tts", "--voice", voice, "--rate", rate, "--text", text,
-         "--write-media", str(destination)], timeout=300)
+    command = ["edge-tts", "--voice", voice, "--rate", rate]
+    if pitch:
+        command += ["--pitch", pitch]
+    command += ["--text", text, "--write-media", str(destination)]
+    run(command, timeout=300)
 
 
 def pad_audio(source: Path, destination: Path, padding: float) -> None:
@@ -65,8 +70,8 @@ def prepare_audio(spec: dict, episode_dir: Path, force: bool = False) -> list[fl
         padded = episode_dir / "audio" / f"scene-{index:02d}.m4a"
         text = scene_lines(scene)
         if force or not raw.is_file() or raw.stat().st_size < 1000:
-            synthesize(text, spec["voice"], spec["rate"], raw)
-            print(f"tts  [{index:02d}] {scene['title']}  {len(text)}자", flush=True)
+            synthesize(text, spec["voice"], spec["rate"], raw, spec.get("pitch"))
+            print(f"tts  [{index:02d}] {scene['title']}  {len(text)}자  {spec['voice']} {spec['rate']} {spec.get('pitch', '')}", flush=True)
             time.sleep(0.4)
         pad_audio(raw, padded, padding)
         durations.append(round(probe_duration(padded), 3))
@@ -203,7 +208,7 @@ def main() -> int:
         "episode": episode, "scenes": len(scenes), "total_seconds": total,
         "measured_seconds": round(measured, 3),
         "scene_seconds": {"min": min(durations), "max": max(durations), "avg": round(total / len(durations), 2)},
-        "voice": spec["voice"], "rate": spec["rate"], "music": spec["music"], "music_volume": spec["music_volume"],
+        "voice": spec["voice"], "rate": spec["rate"], "pitch": spec.get("pitch"), "music": spec["music"], "music_volume": spec["music_volume"],
         "font": spec["font"], "padding_seconds": spec.get("padding_seconds", 0.8),
         "renderer": {"ffmpeg": FFMPEG, "resolution": "1920x1080", "fps": 30, "codec": "h264/aac"},
         "artwork": sorted({Path(scene["image"]).stem for scene in spec["scenes"]}),
