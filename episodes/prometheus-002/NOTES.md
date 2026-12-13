@@ -47,3 +47,16 @@ ln -sfn ../fonts fonts && ln -sfn ../music music
 - 검증: 블랙 프레임 0구간(blackdetect), 장면 중간 프레임 34장 육안 확인, 자막 3개 지점 실측 일치
 - 업로드: `https://youtu.be/yOOuk1un4RA` — 비공개(private) · 서사극장(@seosa_theater)
 - 기존 1화 `nWYxlufL-cs`는 비교용으로 그대로 둔다.
+
+## 음성 비교판 — SunHi 기본 톤 (2026-12-13)
+
+사용자가 1화 음성을 `SunHi` 기본 톤으로 다시 들어 보고 싶다고 해, **대본·삽화·자막·BGM은 그대로 두고 음성만** 바꾼 판을 추가 제작했다.
+
+- 음성: `ko-KR-SunHiNeural`, rate `+0%`, pitch `+0Hz` (Edge TTS 무료)
+- 작업 디렉터리: `~/mythology-samples/prometheus-v2-sunhi` (`graded`·`fonts`·`music`은 v2에서 심볼릭 링크, `--force-tts`로 34장면 전부 재합성 → InJoon 캐시 재사용 없음)
+- 결과: **8분 45초(525.3초)** · 34장면 · 장면 평균 15.5초(12.7~18.8) · 1920×1080 · H.264/AAC · 268MB
+- 음량: `loudnorm` 2-pass로 I=-16.0 LUFS, TP=-1.8dB (원본 -23.1 LUFS)
+- 검증: `blackdetect` 0구간, 자막 34큐, 장면 프레임 4장 육안 확인
+- 업로드: `https://youtu.be/OEzhISq8wns` — **비공개(private)**, 제목 `프로메테우스, 불을 훔친 티탄 | 그리스·로마 신화 1화 · 여성 내레이션`
+
+같은 대본을 SunHi 기본 톤이 약 12% 빠르게 읽어 InJoon(-4%) 판(9분 59초)보다 1분 14초 짧다. 두 판 모두 비공개로 두고 사용자가 비교해 고른다. `scenes.json`의 기준 음성은 아직 `InJoon`이다(채널 음성 확정 전).
